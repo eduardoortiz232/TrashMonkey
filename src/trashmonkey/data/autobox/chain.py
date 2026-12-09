@@ -14,7 +14,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from PIL import Image
-
+import gc
 from trashmonkey.data.autobox.birefnet import build_birefnet_backend
 from trashmonkey.data.autobox.dino import build_dino_backend
 from trashmonkey.data.autobox.geometry import center_box, mask_to_box, yolo_line
@@ -187,6 +187,10 @@ def box_directory(
                 mask_max_frac=mask_max_frac,
                 center_margin=center_margin,
             )
+            # Liberar referencias temporales de cada iteración.
+        if index % 25 == 0:
+        import gc
+        gc.collect()
             label_path = out_labels_dir / f"{image_path.stem}.txt"
             label_path.write_text(yolo_line(class_id, box, width, height) + "\n", encoding="utf-8")
             record = BoxRecord(
