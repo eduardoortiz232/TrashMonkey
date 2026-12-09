@@ -84,6 +84,7 @@ def build_dino_backend(
             image = img.convert("RGB")
             width, height = image.size
             inputs = processor(images=image, text=text, return_tensors="pt").to(device)
+            del image
         with torch.no_grad():
             outputs = model(**inputs)
         result = _post_process(outputs, inputs["input_ids"], [(height, width)])
